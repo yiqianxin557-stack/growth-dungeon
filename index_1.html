@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>成长副本：AI Native 游戏新人 30-60-90 学习路径设计器</title>
+<style>
+/* ===== TOKENS ===== */
+:root {
+  --bg: #0D0F14;
+  --surface: #141720;
+  --surface2: #1C2030;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.13);
+  --text: #E8EAF0;
+  --text2: #8B90A0;
+  --text3: #555C70;
+  --purple: #7C6FD8;
+  --purple-dim: rgba(124,111,216,0.15);
+  --purple-border: rgba(124,111,216,0.35);
+  --teal: #36B89A;
+  --teal-dim: rgba(54,184,154,0.12);
+  --teal-border: rgba(54,184,154,0.3);
+  --coral: #E0674A;
+  --coral-dim: rgba(224,103,74,0.12);
+  --coral-border: rgba(224,103,74,0.3);
+  --amber: #D4943A;
+  --amber-dim: rgba(212,148,58,0.12);
+  --gold: #C9A84C;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, 'SF Pro Text', 'PingFang SC', 'Helvetica Neue', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ===== LAYOUT ===== */
+.container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+
+/* ===== HERO ===== */
+.hero {
+  padding: 56px 20px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; left: 50%; transform: translateX(-50%);
+  width: 600px; height: 300px;
+  background: radial-gradient(ellipse, rgba(124,111,216,0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.1em;
+  color: var(--purple); text-transform: uppercase;
+  border: 1px solid var(--purple-border);
+  background: var(--purple-dim);
+  padding: 4px 12px; border-radius: 20px;
+  margin-bottom: 20px;
+}
+.hero-eyebrow::before { content: '▶'; font-size: 9px; }
+.hero h1 {
+  font-size: clamp(24px, 4vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, #E8EAF0 30%, #9B8FE8 70%, #36B89A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 14px; color: var(--text2);
+  max-width: 480px; margin: 0 auto 28px;
+}
+.hero-phases {
+  display: inline-flex; gap: 0;
+  border: 1px solid var(--border2);
+  border-radius: 20px; overflow: hidden;
+  font-size: 12px; font-weight: 500;
+}
+.hero-phase {
+  padding: 6px 18px;
+  border-right: 1px solid var(--border2);
+  color: var(--text2);
+}
+.hero-phase:last-child { border-right: none; }
+.hero-phase.p30 { color: #A99AEC; }
+.hero-phase.p60 { color: var(--teal); }
+.hero-phase.p90 { color: var(--coral); }
+
+/* ===== SECTION LABEL ===== */
+.section-label {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  color: var(--text3); text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.section-label::after {
+  content: ''; flex: 1; height: 1px;
+  background: var(--border);
+}
+
+/* ===== INPUT FORM ===== */
+.form-section {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 24px;
+}
+.form-title {
+  font-size: 16px; font-weight: 600;
+  margin-bottom: 6px;
+}
+.form-desc {
+  font-size: 12.5px; color: var(--text2);
+  margin-bottom: 24px;
+}
+.form-grid { display: flex; flex-direction: column; gap: 22px; }
+.field-label {
+  font-size: 12px; font-weight: 600;
+  color: var(--text); margin-bottom: 9px;
+  display: flex; align-items: center; gap: 6px;
+}
+.field-label .req { color: var(--purple); font-size: 10px; }
+.field-hint { font-size: 11px; color: var(--text3); margin-bottom: 9px; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip {
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text2);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.chip:hover { border-color: var(--purple-border); color: var(--text); background: var(--purple-dim); }
+.chip.sel { border-color: var(--purple-border); background: var(--purple-dim); color: #C8C0F5; }
+.chip.sel-teal { border-color: var(--teal-border); background: var(--teal-dim); color: #7FD8C4; }
+.chip.sel-coral { border-color: var(--coral-border); background: var(--coral-dim); color: #F0A090; }
+.chip.sel-amber { border-color: rgba(212,148,58,0.35); background: var(--amber-dim); color: #ECC07A; }
+
+/* ===== CTA ===== */
+.cta-row { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+.btn-primary {
+  padding: 12px 28px;
+  background: linear-gradient(135deg, var(--purple) 0%, #5A50B8 100%);
+  border: none; border-radius: var(--radius);
+  color: #fff; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(124,111,216,0.35);
+  letter-spacing: 0.01em;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(124,111,216,0.5); }
+.btn-primary:active { transform: translateY(0); }
+.btn-reset {
+  padding: 12px 20px;
+  background: transparent; border: 1px solid var(--border2);
+  border-radius: var(--radius); color: var(--text2);
+  font-size: 13px; cursor: pointer; transition: all 0.15s;
+}
+.btn-reset:hover { border-color: var(--border2); color: var(--text); background: var(--surface2); }
+.val-msg { font-size: 12px; color: var(--text3); }
+.val-msg.ok { color: var(--teal); }
+.val-msg.err { color: var(--coral); }
+
+/* ===== OUTPUT SECTION ===== */
+#output-section { display: none; }
+.output-header {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 16px;
+}
+.output-avatar {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--purple-dim), var(--teal-dim));
+  border: 1px solid var(--purple-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.output-meta { flex: 1; }
+.output-name { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.output-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.otag {
+  font-size: 11px; font-weight: 500;
+  padding: 3px 9px; border-radius: 4px;
+}
+.otag-role { background: var(--purple-dim); color: #C8C0F5; border: 1px solid var(--purple-border); }
+.otag-ai { background: var(--teal-dim); color: #7FD8C4; border: 1px solid var(--teal-border); }
+.otag-goal { background: var(--coral-dim); color: #F0A090; border: 1px solid var(--coral-border); }
+.otag-gap { background: var(--amber-dim); color: #ECC07A; border: 1px solid rgba(212,148,58,0.35); }
+
+/* profile summary */
+.profile-summary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--purple);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 14px 16px;
+  font-size: 13px; color: var(--text2);
+  line-height: 1.65;
+  margin-bottom: 20px;
+}
+
+/* ===== PHASE TABS ===== */
+.phase-tabs {
+  display: flex; gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.ptab {
+  flex: 1; padding: 12px 10px;
+  background: transparent; border: none;
+  font-size: 12.5px; font-weight: 500;
+  color: var(--text3); cursor: pointer;
+  transition: all 0.15s;
+  border-right: 1px solid var(--border);
+  text-align: center; line-height: 1.4;
+}
+.ptab:last-child { border-right: none; }
+.ptab:hover { color: var(--text2); background: var(--surface2); }
+.ptab.active30 { background: var(--purple-dim); color: #C8C0F5; }
+.ptab.active60 { background: var(--teal-dim); color: #7FD8C4; }
+.ptab.active90 { background: var(--coral-dim); color: #F0A090; }
+
+/* ===== PHASE PANEL ===== */
+.phase-panel { display: none; }
+.phase-panel.show { display: block; }
+.phase-hero {
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  border: 1px solid;
+}
+.phase-hero.h30 { background: var(--purple-dim); border-color: var(--purple-border); }
+.phase-hero.h60 { background: var(--teal-dim); border-color: var(--teal-border); }
+.phase-hero.h90 { background: var(--coral-dim); border-color: var(--coral-border); }
+.phase-hero-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; padding: 3px 10px;
+  border-radius: 20px; display: inline-block;
+  margin-bottom: 8px;
+}
+.hb30 { background: rgba(124,111,216,0.25); color: #C8C0F5; }
+.hb60 { background: rgba(54,184,154,0.25); color: #7FD8C4; }
+.hb90 { background: rgba(224,103,74,0.25); color: #F0A090; }
+.phase-hero-title {
+  font-size: 17px; font-weight: 700;
+  margin-bottom: 5px;
+}
+.phase-hero-desc { font-size: 12.5px; color: var(--text2); }
+
+/* ===== CARDS GRID ===== */
+.cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+@media(max-width:600px){ .cards-grid { grid-template-columns: 1fr; } }
+
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.card-head {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 10px;
+}
+.card-icon {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+.ci-purple { background: var(--purple-dim); }
+.ci-teal { background: var(--teal-dim); }
+.ci-coral { background: var(--coral-dim); }
+.ci-amber { background: var(--amber-dim); }
+.card-head-title { font-size: 12px; font-weight: 600; color: var(--text2); }
+
+.task-list { display: flex; flex-direction: column; gap: 8px; }
+.task-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.task-num {
+  font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 3px;
+  display: inline-block; margin-bottom: 5px;
+}
+.tn30 { background: var(--purple-dim); color: #C8C0F5; }
+.tn60 { background: var(--teal-dim); color: #7FD8C4; }
+.tn90 { background: var(--coral-dim); color: #F0A090; }
+.task-title { font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
+.task-desc { font-size: 11.5px; color: var(--text2); line-height: 1.5; }
+
+.ai-tool-item {
+  display: flex; gap: 8px; align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ai-tool-item:last-child { border-bottom: none; padding-bottom: 0; }
+.ai-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  margin-top: 6px; flex-shrink: 0;
+}
+.dot30 { background: var(--purple); }
+.dot60 { background: var(--teal); }
+.dot90 { background: var(--coral); }
+.ai-tool-name { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+.ai-tool-use { font-size: 11.5px; color: var(--text2); line-height: 1.45; }
+
+.output-list { display: flex; flex-direction: column; gap: 6px; }
+.output-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 12px; color: var(--text2); line-height: 1.5;
+}
+.output-bullet {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700;
+  flex-shrink: 0; margin-top: 1px;
+}
+.ob30 { background: var(--purple-dim); color: var(--purple); }
+.ob60 { background: var(--teal-dim); color: var(--teal); }
+.ob90 { background: var(--coral-dim); color: var(--coral); }
+
+/* ===== HR EVAL CARD ===== */
+.eval-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  margin-bottom: 16px;
+}
+.eval-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.eval-sub { font-size: 12px; color: var(--text2); margin-bottom: 18px; }
+.eval-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media(max-width:600px){ .eval-grid { grid-template-columns: 1fr; } }
+.eval-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.eval-item:hover { border-color: var(--border2); }
+.eval-item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.eval-dim-name { font-size: 12px; font-weight: 600; }
+.eval-score-badge {
+  font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: 4px;
+  background: var(--surface); border: 1px solid var(--border2);
+  color: var(--text3);
+  transition: all 0.15s;
+}
+.score-stars { display: flex; gap: 4px; margin-bottom: 6px; }
+.star {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text3);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.12s;
+  display: flex; align-items: center; justify-content: center;
+}
+.star:hover { border-color: var(--purple-border); background: var(--purple-dim); color: #C8C0F5; }
+.star.lit { border-color: var(--purple-border); background: var(--purple-dim); color: #C8C0F5; }
+.eval-hint { font-size: 11px; color: var(--text3); min-height: 15px; }
+
+/* result bar */
+.result-summary {
+  background: linear-gradient(135deg, var(--purple-dim), var(--teal-dim));
+  border: 1px solid var(--purple-border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-top: 16px;
+  display: none;
+}
+.result-summary.show { display: block; }
+.result-score { font-size: 32px; font-weight: 700; color: var(--purple); margin-bottom: 2px; }
+.result-label { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.result-reco { font-size: 12.5px; color: var(--text2); line-height: 1.6; }
+.mini-bars { display: flex; flex-direction: column; gap: 7px; margin: 12px 0; }
+.mini-row { display: flex; align-items: center; gap: 10px; }
+.mini-lbl { font-size: 11px; color: var(--text2); width: 80px; flex-shrink: 0; }
+.mini-track { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.mini-fill { height: 100%; border-radius: 3px; background: var(--purple); transition: width 0.7s ease; }
+.mini-val { font-size: 11px; color: var(--text2); width: 28px; text-align: right; }
+
+/* ===== GRADE CARD ===== */
+.grade-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  text-align: center;
+  margin-bottom: 40px;
+}
+.grade-badge {
+  font-size: 26px; font-weight: 800;
+  background: linear-gradient(135deg, var(--purple), var(--teal));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 6px;
+}
+.grade-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.grade-desc { font-size: 13px; color: var(--text2); max-width: 500px; margin: 0 auto 20px; line-height: 1.65; }
+.grade-bars { display: flex; flex-direction: column; gap: 8px; max-width: 380px; margin: 0 auto 20px; text-align: left; }
+.gbar-row { display: flex; align-items: center; gap: 10px; }
+.gbar-lbl { font-size: 11.5px; color: var(--text2); width: 90px; flex-shrink: 0; }
+.gbar-track { flex: 1; height: 6px; background: var(--border2); border-radius: 3px; overflow: hidden; }
+.gbar-fill { height: 100%; border-radius: 3px; transition: width 1.2s cubic-bezier(.22,1,.36,1); }
+.gf-purple { background: linear-gradient(90deg, var(--purple), #A99AEC); }
+.gf-teal { background: linear-gradient(90deg, var(--teal), #7FD8C4); }
+.gf-coral { background: linear-gradient(90deg, var(--coral), #F0A090); }
+.gf-amber { background: linear-gradient(90deg, var(--amber), #ECC07A); }
+.gbar-pct { font-size: 11px; color: var(--text3); width: 32px; text-align: right; }
+
+/* ===== FOOTER ===== */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 20px;
+  text-align: center;
+  font-size: 12px; color: var(--text3);
+}
+.footer span { color: var(--purple); }
+
+/* ===== DIVIDER ===== */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-eyebrow">成长副本 · Growth Dungeon</div>
+  <h1>AI Native 游戏新人<br>30-60-90 学习路径设计器</h1>
+  <p class="hero-sub">输入新人信息，系统即时生成三个月个性化成长路径与 HR 评估面板</p>
+  <div class="hero-phases">
+    <div class="hero-phase p30">▸ 新手村 Day 1–30</div>
+    <div class="hero-phase p60">▸ 组队副本 Day 31–60</div>
+    <div class="hero-phase p90">▸ Boss 战 Day 61–90</div>
+  </div>
+</header>
+
+<main>
+<div class="container">
+
+<!-- ===== INPUT FORM ===== -->
+<section class="form-section">
+  <p class="form-title">配置新人信息</p>
+  <p class="form-desc">填写以下信息，系统将为新员工生成专属的三个月学习路径与 HR 评估框架。</p>
+
+  <div class="form-grid">
+
+    <!-- 岗位 -->
+    <div>
+      <div class="field-label">岗位类型 <span class="req">必填</span></div>
+      <div class="chips" id="grp-role">
+        <div class="chip" data-group="role" data-max="1" onclick="pick(this)">游戏策划</div>
+        <div class="chip" data-group="role" data-max="1" onclick="pick(this)">游戏运营</div>
+        <div class="chip" data-group="role" data-max="1" onclick="pick(this)">游戏美术</div>
+        <div class="chip" data-group="role" data-max="1" onclick="pick(this)">客户端 / 服务端开发</div>
+        <div class="chip" data-group="role" data-max="1" onclick="pick(this)">数据分析</div>
+        <div class="chip" data-group="role" data-max="1" onclick="pick(this)">市场与品牌</div>
+        <div class="chip" data-group="role" data-max="1" onclick="pick(this)">HR / 学习发展</div>
+        <div class="chip" data-group="role" data-max="1" onclick="pick(this)">产品经理</div>
+      </div>
+    </div>
+
+    <!-- AI 熟练度 -->
+    <div>
+      <div class="field-label">AI 工具熟练度 <span class="req">必填</span></div>
+      <div class="chips" id="grp-ai">
+        <div class="chip" data-group="ai" data-max="1" onclick="pick(this)">新手——几乎没用过</div>
+        <div class="chip" data-group="ai" data-max="1" onclick="pick(this)">进阶——偶尔使用</div>
+        <div class="chip" data-group="ai" data-max="1" onclick="pick(this)">熟练——能写结构化 Prompt</div>
+        <div class="chip" data-group="ai" data-max="1" onclick="pick(this)">专家——能设计 AI 工作流</div>
+      </div>
+    </div>
+
+    <!-- 入职目标 -->
+    <div>
+      <div class="field-label">入职核心目标 <span class="req">必填</span></div>
+      <div class="field-hint">最多选 2 个</div>
+      <div class="chips" id="grp-goal">
+        <div class="chip" data-group="goal" data-max="2" onclick="pick(this)">快速融入团队文化</div>
+        <div class="chip" data-group="goal" data-max="2" onclick="pick(this)">掌握 AI 工具链</div>
+        <div class="chip" data-group="goal" data-max="2" onclick="pick(this)">参与真实项目产出</div>
+        <div class="chip" data-group="goal" data-max="2" onclick="pick(this)">建立跨部门协作关系</div>
+        <div class="chip" data-group="goal" data-max="2" onclick="pick(this)">90 天内独立承担模块</div>
+        <div class="chip" data-group="goal" data-max="2" onclick="pick(this)">理解游戏业务全貌</div>
+      </div>
+    </div>
+
+    <!-- 能力短板 -->
+    <div>
+      <div class="field-label">当前能力短板</div>
+      <div class="field-hint">可多选，据实填写</div>
+      <div class="chips" id="grp-gap">
+        <div class="chip" data-group="gap" data-max="5" onclick="pick(this)">不了解游戏行业逻辑</div>
+        <div class="chip" data-group="gap" data-max="5" onclick="pick(this)">不熟悉 AI 工具使用</div>
+        <div class="chip" data-group="gap" data-max="5" onclick="pick(this)">Prompt 写作能力弱</div>
+        <div class="chip" data-group="gap" data-max="5" onclick="pick(this)">跨部门协作经验少</div>
+        <div class="chip" data-group="gap" data-max="5" onclick="pick(this)">数据分析能力待提升</div>
+        <div class="chip" data-group="gap" data-max="5" onclick="pick(this)">不熟悉团队工作流程</div>
+        <div class="chip" data-group="gap" data-max="5" onclick="pick(this)">产出标准不清晰</div>
+        <div class="chip" data-group="gap" data-max="5" onclick="pick(this)">自主推进任务能力弱</div>
+      </div>
+    </div>
+
+    <!-- 学习偏好 -->
+    <div>
+      <div class="field-label">学习偏好 <span class="req">必填</span></div>
+      <div class="field-hint">可多选</div>
+      <div class="chips" id="grp-style">
+        <div class="chip" data-group="style" data-max="4" onclick="pick(this)">任务实践——边做边学</div>
+        <div class="chip" data-group="style" data-max="4" onclick="pick(this)">案例学习——参考真实项目</div>
+        <div class="chip" data-group="style" data-max="4" onclick="pick(this)">导师带教——一对一指导</div>
+        <div class="chip" data-group="style" data-max="4" onclick="pick(this)">文字阅读——文档与手册</div>
+        <div class="chip" data-group="style" data-max="4" onclick="pick(this)">同伴互学——与同期新人协作</div>
+      </div>
+    </div>
+
+  </div><!-- end form-grid -->
+
+  <div class="cta-row">
+    <button class="btn-primary" onclick="generate()">▶ 生成成长副本</button>
+    <button class="btn-reset" onclick="resetForm()">重置</button>
+    <span class="val-msg" id="val-msg">请先完成必填项</span>
+  </div>
+</section>
+
+<!-- ===== OUTPUT ===== -->
+<section id="output-section">
+
+  <!-- Profile header -->
+  <div class="section-label">成长画像</div>
+  <div class="output-header" id="output-header">
+    <div class="output-avatar">🎮</div>
+    <div class="output-meta">
+      <div class="output-name" id="out-name">新人成长副本</div>
+      <div class="output-tags" id="out-tags"></div>
+    </div>
+  </div>
+  <div class="profile-summary" id="profile-summary"></div>
+
+  <!-- Phase tabs -->
+  <div class="section-label">三阶段学习路径</div>
+  <div class="phase-tabs">
+    <button class="ptab active30" id="tab30" onclick="showPhase(30)">新手村<br><span style="font-weight:400;color:inherit;opacity:.7">Day 1–30</span></button>
+    <button class="ptab" id="tab60" onclick="showPhase(60)">组队副本<br><span style="font-weight:400;color:inherit;opacity:.7">Day 31–60</span></button>
+    <button class="ptab" id="tab90" onclick="showPhase(90)">Boss 战<br><span style="font-weight:400;color:inherit;opacity:.7">Day 61–90</span></button>
+  </div>
+
+  <!-- Phase 30 -->
+  <div class="phase-panel show" id="phase-30">
+    <div class="phase-hero h30">
+      <span class="phase-hero-badge hb30">第一阶段 · Day 1–30</span>
+      <div class="phase-hero-title">新手村 · 定向解锁期</div>
+      <div class="phase-hero-desc" id="hero-desc-30"></div>
+    </div>
+    <div class="cards-grid">
+      <div class="info-card">
+        <div class="card-head"><div class="card-icon ci-purple">📋</div><span class="card-head-title">核心任务</span></div>
+        <div class="task-list" id="tasks-30"></div>
+      </div>
+      <div class="info-card">
+        <div class="card-head"><div class="card-icon ci-teal">🤖</div><span class="card-head-title">推荐 AI 工具</span></div>
+        <div id="ai-30"></div>
+      </div>
+      <div class="info-card">
+        <div class="card-head"><div class="card-icon ci-coral">📦</div><span class="card-head-title">阶段产出物</span></div>
+        <div class="output-list" id="outputs-30"></div>
+      </div>
+      <div class="info-card">
+        <div class="card-head"><div class="card-icon ci-amber">✅</div><span class="card-head-title">HR 评估指标</span></div>
+        <div id="eval-30" style="font-size:12.5px;color:var(--text2);line-height:1.65"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 60 -->
+  <div class="phase-panel" id="phase-60">
+    <div class="phase-hero h60">
+      <span class="phase-hero-badge hb60">第二阶段 · Day 31–60</span>
+      <div class="phase-hero-title">组队副本 · 协作融入期</div>
+      <div class="phase-hero-desc" id="hero-desc-60"></div>
+    </div>
+    <div class="cards-grid">
+      <div class="info-card">
+        <div class="card-head"><div class="card-icon ci-teal">📋</div><span class="card-head-title">核心任务</span></div>
+        <div class="task-list" id="tasks-60"></div>
+      </div>
+      <div class="info-card">
+        <div class="card-head"><div class="card-icon ci-teal">🤖</div><span class="card-head-title">推荐 AI 工具</span></div>
+        <div id="ai-60"></div>
+      </div>
+      <div class="info-card">
+        <div class="card-head"><div class="card-icon ci-teal">📦</div><span class="card-head-title">阶段产出物</span></div>
+        <div class="output-list" id="outputs-60"></div>
+      </div>
+      <div class="info-card">
+        <div class="card-head"><div class="card-icon ci-amber">✅</div><span class="card-head-title">HR 评估指标</span></div>
+        <div id="eval-60" style="font-size:12.5px;color:var(--text2);line-height:1.65"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 90 -->
+  <div class="phase-panel" id="phase-90">
+    <div class="phase-hero h90">
+      <span class="phase-hero-badge hb90">第三阶段 · Day 61–90</span>
+      <div class="phase-hero-title">Boss 战 · 独立出战期</div>
+      <div class="phase-hero-desc" id="hero-desc-90"></div>
+    </div>
+    <div class="cards-grid">
+      <div class="info-card">
+        <div class="card-head"><div class="card-icon ci-coral">📋</div><span class="card-head-title">核心任务</span></div>
+        <div class="task-list" id="tasks-90"></div>
+      </div>
+      <div class="info-card">
+        <div class="card-head"><div class="card-icon ci-teal">🤖</div><span class="card-head-title">推荐 AI 工具</span></div>
+        <div id="ai-90"></div>
+      </div>
+      <div class="info-card">
+        <div class="card-head"><div class="card-icon ci-coral">📦</div><span class="card-head-title">阶段产出物</span></div>
+        <div class="output-list" id="outputs-90"></div>
+      </div>
+      <div class="info-card">
+        <div class="card-head"><div class="card-icon ci-amber">✅</div><span class="card-head-title">HR 评估指标</span></div>
+        <div id="eval-90" style="font-size:12.5px;color:var(--text2);line-height:1.65"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HR EVAL PANEL -->
+  <div class="divider"></div>
+  <div class="section-label">HR 评估面板</div>
+  <div class="eval-card">
+    <p class="eval-title">六维成长评估</p>
+    <p class="eval-sub">点击各维度进行评分，系统自动生成综合建议（1 = 未达标，5 = 卓越）</p>
+    <div class="eval-grid">
+
+      <div class="eval-item">
+        <div class="eval-item-head">
+          <span class="eval-dim-name">① 学习完成度</span>
+          <span class="eval-score-badge" id="sb0">—</span>
+        </div>
+        <div class="score-stars" id="s0">
+          <div class="star" onclick="rate(0,1)">1</div>
+          <div class="star" onclick="rate(0,2)">2</div>
+          <div class="star" onclick="rate(0,3)">3</div>
+          <div class="star" onclick="rate(0,4)">4</div>
+          <div class="star" onclick="rate(0,5)">5</div>
+        </div>
+        <div class="eval-hint" id="h0">产出物是否按时提交，质量是否达标</div>
+      </div>
+
+      <div class="eval-item">
+        <div class="eval-item-head">
+          <span class="eval-dim-name">② AI 工具使用</span>
+          <span class="eval-score-badge" id="sb1">—</span>
+        </div>
+        <div class="score-stars" id="s1">
+          <div class="star" onclick="rate(1,1)">1</div>
+          <div class="star" onclick="rate(1,2)">2</div>
+          <div class="star" onclick="rate(1,3)">3</div>
+          <div class="star" onclick="rate(1,4)">4</div>
+          <div class="star" onclick="rate(1,5)">5</div>
+        </div>
+        <div class="eval-hint" id="h1">能否主动有效地调用 AI 工具完成工作</div>
+      </div>
+
+      <div class="eval-item">
+        <div class="eval-item-head">
+          <span class="eval-dim-name">③ 人机协同能力</span>
+          <span class="eval-score-badge" id="sb2">—</span>
+        </div>
+        <div class="score-stars" id="s2">
+          <div class="star" onclick="rate(2,1)">1</div>
+          <div class="star" onclick="rate(2,2)">2</div>
+          <div class="star" onclick="rate(2,3)">3</div>
+          <div class="star" onclick="rate(2,4)">4</div>
+          <div class="star" onclick="rate(2,5)">5</div>
+        </div>
+        <div class="eval-hint" id="h2">能否清晰说明"AI 做什么、人决策什么"</div>
+      </div>
+
+      <div class="eval-item">
+        <div class="eval-item-head">
+          <span class="eval-dim-name">④ 业务理解能力</span>
+          <span class="eval-score-badge" id="sb3">—</span>
+        </div>
+        <div class="score-stars" id="s3">
+          <div class="star" onclick="rate(3,1)">1</div>
+          <div class="star" onclick="rate(3,2)">2</div>
+          <div class="star" onclick="rate(3,3)">3</div>
+          <div class="star" onclick="rate(3,4)">4</div>
+          <div class="star" onclick="rate(3,5)">5</div>
+        </div>
+        <div class="eval-hint" id="h3">是否真正理解游戏行业逻辑与业务判断</div>
+      </div>
+
+      <div class="eval-item">
+        <div class="eval-item-head">
+          <span class="eval-dim-name">⑤ 团队协作能力</span>
+          <span class="eval-score-badge" id="sb4">—</span>
+        </div>
+        <div class="score-stars" id="s4">
+          <div class="star" onclick="rate(4,1)">1</div>
+          <div class="star" onclick="rate(4,2)">2</div>
+          <div class="star" onclick="rate(4,3)">3</div>
+          <div class="star" onclick="rate(4,4)">4</div>
+          <div class="star" onclick="rate(4,5)">5</div>
+        </div>
+        <div class="eval-hint" id="h4">能否在跨职能场景中主动协作、获得认可</div>
+      </div>
+
+      <div class="eval-item">
+        <div class="eval-item-head">
+          <span class="eval-dim-name">⑥ 独立产出能力</span>
+          <span class="eval-score-badge" id="sb5">—</span>
+        </div>
+        <div class="score-stars" id="s5">
+          <div class="star" onclick="rate(5,1)">1</div>
+          <div class="star" onclick="rate(5,2)">2</div>
+          <div class="star" onclick="rate(5,3)">3</div>
+          <div class="star" onclick="rate(5,4)">4</div>
+          <div class="star" onclick="rate(5,5)">5</div>
+        </div>
+        <div class="eval-hint" id="h5">能否独立完成有质量要求的工作任务</div>
+      </div>
+
+    </div><!-- end eval-grid -->
+
+    <div class="result-summary" id="result-summary">
+      <div class="result-score" id="r-score">—</div>
+      <div class="result-label" id="r-label"></div>
+      <div class="mini-bars" id="r-bars"></div>
+      <div class="result-reco" id="r-reco"></div>
+    </div>
+  </div>
+
+  <!-- GRADE CARD -->
+  <div class="grade-card" id="grade-card">
+    <div class="grade-badge" id="grade-badge">Lv.— · —</div>
+    <p class="grade-title" id="grade-title">预测成长等级</p>
+    <p class="grade-desc" id="grade-desc"></p>
+    <div class="grade-bars">
+      <div class="gbar-row"><span class="gbar-lbl">AI 工具适应</span><div class="gbar-track"><div class="gbar-fill gf-purple" id="gb1" style="width:0"></div></div><span class="gbar-pct" id="gbp1"></span></div>
+      <div class="gbar-row"><span class="gbar-lbl">业务融入速度</span><div class="gbar-track"><div class="gbar-fill gf-teal" id="gb2" style="width:0"></div></div><span class="gbar-pct" id="gbp2"></span></div>
+      <div class="gbar-row"><span class="gbar-lbl">协作贡献度</span><div class="gbar-track"><div class="gbar-fill gf-coral" id="gb3" style="width:0"></div></div><span class="gbar-pct" id="gbp3"></span></div>
+      <div class="gbar-row"><span class="gbar-lbl">独立产出能力</span><div class="gbar-track"><div class="gbar-fill gf-amber" id="gb4" style="width:0"></div></div><span class="gbar-pct" id="gbp4"></span></div>
+    </div>
+    <p style="font-size:11px;color:var(--text3)">以上评分为基于输入信息的预测值，将随 HR 评估结果动态更新</p>
+  </div>
+
+</section>
+
+</div><!-- container -->
+</main>
+
+<footer class="footer">
+  <span>成长副本</span> · AI Native 游戏新人 30-60-90 学习路径设计器 · HR Course Demo
+</footer>
+
+<script>
+/* ========== STATE ========== */
+const sel = { role:[], ai:[], goal:[], gap:[], style:[] };
+const evalScores = [0,0,0,0,0,0];
+
+/* ========== CHIP PICKER ========== */
+function pick(el) {
+  const g = el.dataset.group;
+  const max = parseInt(el.dataset.max);
+  const grpEls = document.querySelectorAll(`[data-group="${g}"]`);
+  const isOn = el.classList.contains('sel');
+  if (isOn) {
+    el.classList.remove('sel','sel-teal','sel-coral','sel-amber');
+    sel[g] = sel[g].filter(v => v !== el.textContent);
+  } else {
+    if (sel[g].length >= max) {
+      grpEls.forEach(e => {
+        if (e.textContent === sel[g][0]) {
+          e.classList.remove('sel','sel-teal','sel-coral','sel-amber');
+        }
+      });
+      sel[g].shift();
+    }
+    const colors = { role:'sel', ai:'sel-teal', goal:'sel-coral', gap:'sel-amber', style:'sel' };
+    el.classList.add(colors[g] || 'sel');
+    sel[g].push(el.textContent);
+  }
+  checkValid();
+}
+
+function checkValid() {
+  const ok = sel.role.length && sel.ai.length && sel.goal.length && sel.style.length;
+  const msg = document.getElementById('val-msg');
+  if (ok) { msg.textContent = '已就绪，可以生成'; msg.className = 'val-msg ok'; }
+  else { msg.textContent = '请先完成必填项'; msg.className = 'val-msg'; }
+}
+
+function resetForm() {
+  Object.keys(sel).forEach(k => sel[k] = []);
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('sel','sel-teal','sel-coral','sel-amber'));
+  document.getElementById('output-section').style.display = 'none';
+  checkValid();
+}
+
+/* ========== DATA LAYER ========== */
+const DATA = {
+  // per-role task data [30, 60, 90]
+  tasks: {
+    '游戏策划': [
+      [
+        { title:'「扫描战场」竞品玩法速览', desc:'选取 3 款同类游戏，使用 AI 工具梳理其核心玩法循环与版本策略，输出对比图谱' },
+        { title:'「激活装备」Prompt 策划训练', desc:'设计 5 条策划场景专属 Prompt（数值平衡描述、系统文档生成），对比输出质量' },
+        { title:'「认知建图」30 天融入总结', desc:'用 AI 辅助整理业务认知地图，含产品全貌、设计逻辑、团队协作节点与疑问清单' }
+      ],
+      [
+        { title:'「人机搭档」策划工作流设计', desc:'梳理高频策划任务（系统设计初稿、数值表格生成），设计 AI 介入节点并试运行两周' },
+        { title:'「首次出击」参与系统评审', desc:'参与至少一次系统设计评审，提出基于竞品分析的具体改进建议，经主策划书面确认' },
+        { title:'「副本通关」60 天协作复盘', desc:'整理协作过程与 AI 使用记录，撰写副本通关报告并与导师完成 Review' }
+      ],
+      [
+        { title:'「单刷 Boss」独立设计小模块', desc:'独立完成一个系统或活动模块的完整策划文档，从需求分析到数值规划全程主导' },
+        { title:'「打造武器」策划 AI 工作流沉淀', desc:'整理形成可复用的策划 AI 工作流，在团队内部做 10 分钟演示，展示效率提升数据' },
+        { title:'「90 天出战报告」', desc:'完成三阶段成长复盘，附代表性设计产出，作为转正评估依据' }
+      ]
+    ],
+    '游戏运营': [
+      [
+        { title:'「扫描战场」游戏运营全景速览', desc:'研究公司产品版本历史、DAU 趋势、活动节奏；AI 辅助整理运营关键词图谱' },
+        { title:'「激活装备」运营 Prompt 训练', desc:'针对运营场景设计 Prompt（活动文案、用户分群、数据摘要），记录对比差异' },
+        { title:'「看懂对手」竞品运营对比分析', desc:'选取 2 款同类竞品，使用 AI 收集近期活动节奏与玩家反馈，撰写竞品对比初稿' }
+      ],
+      [
+        { title:'「人机搭档」运营 AI 工作流落地', desc:'为高频运营任务（周报、推送、用户分群）设计 AI 介入节点，试运行两周并记录效率变化' },
+        { title:'「洞察玩家」AI 辅助用户分析', desc:'收集近期玩家评论，使用 AI 情感分类与主题聚类，提炼 3–5 个用户洞察并在团队呈现' },
+        { title:'「首次出击」参与版本活动策划', desc:'承担下一版本活动的一个具体模块（文案/推送/数据监控），经主策划 Review' }
+      ],
+      [
+        { title:'「单刷 Boss」独立主导运营活动', desc:'独立策划并执行一次小型版本运营活动，从方案设计到数据复盘全程负责' },
+        { title:'「打造武器」运营 AI 工作流分享', desc:'整理 90 天工具使用经验，制作运营岗专属 AI 手册，内部演示并展示效率对比' },
+        { title:'「破局提案」版本运营复盘', desc:'使用 AI 分析留存/付费/活跃数据，提出 2 条具体优化建议，在团队会议呈现' }
+      ]
+    ],
+    '游戏美术': [
+      [
+        { title:'「风格扫描」竞品视觉分析', desc:'收集 3 款同类产品的视觉风格参考，用 AI 辅助整理色彩、图形风格的对比报告' },
+        { title:'「工具激活」AI 辅助创作上手', desc:'完成 Midjourney/Stable Diffusion 等 AI 绘图工具的使用，生成 5 组概念图尝试' },
+        { title:'「认知地图」30 天融入总结', desc:'整理对团队美术规范、视觉风格指南的理解，形成个人认知文档' }
+      ],
+      [
+        { title:'「人机搭档」美术 AI 辅助工作流', desc:'将 AI 生成图整合进个人创作流程（概念参考 / 草图辅助 / 素材生成），记录流程' },
+        { title:'「首次出击」参与版本美术需求', desc:'承担一个版本美术任务模块，使用 AI 工具辅助完成，经美术主管 Review' },
+        { title:'「副本通关」60 天协作复盘', desc:'整理 AI 工具使用效果，记录人工修改比例，撰写阶段报告' }
+      ],
+      [
+        { title:'「单刷 Boss」独立完成美术模块', desc:'主导完成一个完整的美术资产包（角色/UI/场景），从风格定稿到交付全程负责' },
+        { title:'「打造武器」AI 辅助美术工作流', desc:'整理成可复用的美术 AI 工作流，展示 AI 介入前后的效率与质量对比' },
+        { title:'「90 天出战报告」', desc:'汇总代表性美术作品，说明 AI 辅助方式，作为转正评估依据' }
+      ]
+    ],
+    '客户端 / 服务端开发': [
+      [
+        { title:'「代码扫描」技术栈与架构速览', desc:'梳理项目代码结构、核心模块架构；用 AI 辅助理解关键代码段逻辑' },
+        { title:'「激活装备」AI 编程工具训练', desc:'上手 Cursor/GitHub Copilot，设计 5 个开发场景的 Prompt，记录 AI 生成代码质量' },
+        { title:'「认知建图」30 天融入总结', desc:'整理技术栈理解、代码规范、CI/CD 流程，形成个人技术认知地图' }
+      ],
+      [
+        { title:'「人机搭档」AI 辅助开发工作流', desc:'将 AI 整合进日常开发流程（代码补全、Bug 排查、注释生成），记录效率提升数据' },
+        { title:'「首次出击」参与功能模块开发', desc:'独立承担一个功能模块的开发，使用 AI 辅助，经 Code Review 通过' },
+        { title:'「副本通关」60 天协作复盘', desc:'整理 AI 辅助开发经验，记录典型 Prompt 模板，撰写阶段报告' }
+      ],
+      [
+        { title:'「单刷 Boss」独立负责功能迭代', desc:'主导一个功能的完整开发迭代（需求理解→开发→测试→上线），全程使用 AI 辅助' },
+        { title:'「打造武器」开发 AI 工作流沉淀', desc:'整理形成团队可复用的 AI 辅助开发规范，在技术分享会中演示' },
+        { title:'「90 天出战报告」', desc:'汇总技术成长轨迹与代表性贡献代码，作为转正评估依据' }
+      ]
+    ],
+    '数据分析': [
+      [
+        { title:'「数据扫描」业务指标体系梳理', desc:'梳理公司核心数据指标定义（DAU/留存/付费），用 AI 辅助整理指标关系图谱' },
+        { title:'「激活装备」AI 数据分析工具训练', desc:'上手 AI 辅助分析工具，设计数据摘要 Prompt，完成 3 组真实数据分析练习' },
+        { title:'「认知建图」30 天融入总结', desc:'整理数据平台使用方式、业务指标理解、团队数据分析规范' }
+      ],
+      [
+        { title:'「人机搭档」AI 辅助数据工作流', desc:'将 AI 整合进数据报告生成、异常检测、趋势摘要等日常环节，记录效率数据' },
+        { title:'「洞察输出」版本数据专题分析', desc:'独立完成一次版本数据专题分析报告，使用 AI 辅助数据清洗与趋势提炼' },
+        { title:'「副本通关」60 天协作复盘', desc:'整理数据支持业务决策的案例，撰写阶段报告并与导师 Review' }
+      ],
+      [
+        { title:'「单刷 Boss」独立主导数据项目', desc:'主导一个完整的数据分析项目（问题定义→数据采集→分析→报告呈现），全程 AI 辅助' },
+        { title:'「打造武器」数据 AI 工作流分享', desc:'整理形成数据岗专属 AI 分析工作流，在团队内部演示并推广复用' },
+        { title:'「90 天出战报告」', desc:'汇总代表性分析报告与业务影响，作为转正评估依据' }
+      ]
+    ],
+    '市场与品牌': [
+      [
+        { title:'「市场扫描」竞品传播策略分析', desc:'收集 3 款同类产品的近期市场活动、KOL 合作、社媒策略，AI 辅助整理对比报告' },
+        { title:'「激活装备」AI 内容生产训练', desc:'使用 AI 工具生成 5 组营销文案，对比不同 Prompt 策略的输出质量与转化潜力' },
+        { title:'「认知建图」30 天融入总结', desc:'整理品牌调性、受众画像、内容规范的理解，形成个人认知文档' }
+      ],
+      [
+        { title:'「人机搭档」市场 AI 工作流落地', desc:'将 AI 整合进内容选题、文案生产、数据监控的日常流程，试运行并记录效率' },
+        { title:'「首次出击」参与营销活动执行', desc:'承担一次营销活动的具体执行模块，使用 AI 辅助完成，经营销负责人 Review' },
+        { title:'「副本通关」60 天协作复盘', desc:'整理市场营销 AI 使用经验，撰写阶段复盘报告' }
+      ],
+      [
+        { title:'「单刷 Boss」独立策划营销活动', desc:'主导一次完整的营销活动策划与执行，从创意方案到效果复盘全程负责' },
+        { title:'「打造武器」市场 AI 工作流分享', desc:'整理形成市场岗专属 AI 工作流，在团队内部演示内容生产效率提升数据' },
+        { title:'「90 天出战报告」', desc:'汇总代表性营销案例与效果数据，作为转正评估依据' }
+      ]
+    ],
+    'HR / 学习发展': [
+      [
+        { title:'「扫描战场」AI Native 组织学习现状', desc:'梳理公司现有培训体系与员工学习痛点，AI 辅助生成现状分析报告' },
+        { title:'「激活装备」HR AI 工具上手', desc:'使用 AI 工具完成：JD 生成、入职问卷设计、员工沟通文案撰写，各 1 套练习' },
+        { title:'「认知建图」30 天融入总结', desc:'整理对组织文化、HR 流程、业务部门需求的理解，形成 HR 视角认知地图' }
+      ],
+      [
+        { title:'「人机搭档」HR AI 工作流设计', desc:'将 AI 整合进招聘筛选、入职沟通、培训内容生成等高频环节，记录效率提升' },
+        { title:'「首次出击」独立负责一次招聘流程', desc:'主导一个岗位的招聘全流程，使用 AI 辅助 JD 优化、简历筛选和面试提纲生成' },
+        { title:'「副本通关」60 天协作复盘', desc:'整理 HR AI 工具应用经验，撰写阶段报告并与导师 Review' }
+      ],
+      [
+        { title:'「单刷 Boss」设计部门学习方案', desc:'独立为一个业务部门设计季度学习计划，AI 辅助内容生成与路径个性化' },
+        { title:'「打造武器」HR AI 工作流沉淀', desc:'整理形成 HR 职能 AI 工具使用手册，在 HR 团队内演示推广' },
+        { title:'「90 天出战报告」', desc:'汇总 HR 项目成果与 AI 工具应用案例，作为转正评估依据' }
+      ]
+    ],
+    '产品经理': [
+      [
+        { title:'「产品扫描」竞品功能深度拆解', desc:'选取 2 款竞品，使用 AI 辅助整理功能架构、用户路径与核心差异化分析报告' },
+        { title:'「激活装备」AI 产品工具训练', desc:'使用 AI 辅助完成 PRD 初稿生成、用户故事编写、原型文案优化，各 1 套练习' },
+        { title:'「认知建图」30 天融入总结', desc:'整理产品定位、用户画像、功能优先级逻辑的理解，形成产品视角认知地图' }
+      ],
+      [
+        { title:'「人机搭档」产品 AI 工作流落地', desc:'将 AI 整合进需求分析、PRD 撰写、用户反馈处理的日常流程，试运行并记录效率' },
+        { title:'「首次出击」参与需求评审', desc:'参与一次完整需求评审，提出基于用户数据与竞品分析的具体改进建议' },
+        { title:'「副本通关」60 天协作复盘', desc:'整理产品工作中的 AI 辅助经验，撰写副本通关报告' }
+      ],
+      [
+        { title:'「单刷 Boss」独立负责功能迭代', desc:'主导一个功能的从需求定义到上线验证的完整迭代，AI 工具贯穿全流程' },
+        { title:'「打造武器」产品 AI 工作流分享', desc:'整理形成产品岗专属 AI 工作流，在团队内演示并输出可复用文档' },
+        { title:'「90 天出战报告」', desc:'汇总代表性产品成果与决策案例，作为转正评估依据' }
+      ]
+    ]
+  },
+
+  aiTools: {
+    '30': [
+      { name: 'Claude / ChatGPT', use: '使用「角色+背景+任务+格式」框架写场景 Prompt；让 AI 扮演资深从业者做业务问答' },
+      { name: 'Perplexity', use: '快速聚合竞品信息、行业动态，替代手动搜索，提升信息收集效率' },
+      { name: 'Notion AI', use: '整理学习笔记、自动生成关键词图谱、提炼每周学习总结' }
+    ],
+    '60': [
+      { name: 'Claude 长文本分析', use: '批量处理用户反馈、会议记录，执行情感分类和主题聚类' },
+      { name: 'AI 自动化工具（飞书/Zapier）', use: '连接数据源与工作流，自动推送关键指标变动与任务提醒' },
+      { name: '岗位专属 Prompt 模板', use: '在实际任务中使用并迭代 Prompt 模板，形成稳定可复用的输出标准' }
+    ],
+    '90': [
+      { name: '个人 AI 工作流', use: '将 90 天积累形成标准化工作流，量化展示"AI 介入前后"的效率与质量对比' },
+      { name: 'AI 辅助复盘与可视化', use: '使用 AI 生成数据图表描述和演示结构，让复盘报告更有说服力' },
+      { name: 'AI 协作工具', use: '在跨职能项目中使用 AI 辅助会议纪要、任务分发、进度同步' }
+    ]
+  },
+
+  outputs: {
+    '30': ['业务认知图谱文档（AI 辅助整理，导师审阅版）', '岗位专属 Prompt 模板 ×5（含对比记录）', '竞品分析报告（初稿 + 修改版）', '新人认知地图 + 30 天 Check-in 记录'],
+    '60': ['岗位 AI 工作流说明文档 + 效率对比数据', '跨职能协作交付物（经团队确认）', '用户 / 业务洞察报告（含 AI 分析截图）', '副本通关报告 + 导师 60 天评估签字'],
+    '90': ['独立任务完整交付物（经主管采纳确认）', '个人 AI 工作流手册（可供团队复用）', '阶段复盘报告 + 优化建议（经主管评审）', '90 天出战报告完整版 + HR 转正评估表']
+  },
+
+  evalTexts: {
+    '30': '① 新人能否用自己的话说清楚产品核心逻辑（而非背诵）\n② AI 工具是否已全部激活并完成有效尝试\n③ 认知地图文档涵盖四个模块，疑问清单体现真实思考\n④ 导师确认：业务认知已达"可进入第二阶段"基线',
+    '60': '① 是否有至少一次跨职能协作记录，协作伙伴主动反馈正向\n② AI 工作流是否真正在日常工作中运行（有效率记录为证）\n③ 能清晰区分"AI 做什么、自己决策什么"\n④ 导师签字确认：可进入独立出战阶段',
+    '90': '① 独立交付物是否达到"团队直接采纳"标准\n② AI 工作流手册是否可被他人不经解释直接复用\n③ 转正 Review 核心问题：能创造什么别人做不了的价值\n④ 综合评估建议：六维得分 ≥ 18 分且独立产出 ≥ 3 分方可建议转正'
+  }
+};
+
+/* ========== PROFILE GENERATOR ========== */
+function buildProfile(role, ai, goals, gaps, styles) {
+  const aiMap = {
+    '新手——几乎没用过': '处于 AI 工具新手阶段，第一阶段需重点完成工具激活与基础 Prompt 训练',
+    '进阶——偶尔使用': '具备基础 AI 使用经验，路径将在工具深度和场景化应用上重点强化',
+    '熟练——能写结构化 Prompt': '已掌握结构化 Prompt，路径将聚焦于工作流设计与效率量化',
+    '专家——能设计 AI 工作流': '具备高阶 AI 能力，路径将侧重于推动团队工作流革新与成果沉淀'
+  };
+  const gapNote = gaps.length ? `需重点补强的方向包括：${gaps.join('、')}。` : '';
+  const styleNote = styles.length ? `学习路径已向"${styles.join(' + ')}"方式倾斜，减少低效内容比重。` : '';
+  return `你的岗位是${role}，入职核心目标为：${goals.join('、')}。${aiMap[ai] || ''}。${gapNote}${styleNote}三个阶段将依次完成"认知建图 → 协作融入 → 独立出战"的成长跃迁。`;
+}
+
+/* ========== RENDER HELPERS ========== */
+function renderTasks(containerId, tasks, phase) {
+  const el = document.getElementById(containerId);
+  const cls = { 30:'tn30', 60:'tn60', 90:'tn90' };
+  el.innerHTML = tasks.map((t, i) => `
+    <div class="task-item">
+      <span class="task-num ${cls[phase]}">任务 ${String(i+1).padStart(2,'0')}</span>
+      <div class="task-title">${t.title}</div>
+      <div class="task-desc">${t.desc}</div>
+    </div>`).join('');
+}
+
+function renderAI(containerId, tools, phase) {
+  const el = document.getElementById(containerId);
+  const dot = { 30:'dot30', 60:'dot60', 90:'dot90' };
+  el.innerHTML = tools.map(t => `
+    <div class="ai-tool-item">
+      <div class="ai-dot ${dot[phase]}"></div>
+      <div>
+        <div class="ai-tool-name">${t.name}</div>
+        <div class="ai-tool-use">${t.use}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderOutputs(containerId, items, phase) {
+  const el = document.getElementById(containerId);
+  const cls = { 30:'ob30', 60:'ob60', 90:'ob90' };
+  el.innerHTML = items.map((item, i) => `
+    <div class="output-item">
+      <div class="output-bullet ${cls[phase]}">${i+1}</div>
+      <span>${item}</span>
+    </div>`).join('');
+}
+
+function renderEval(containerId, text) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = text.split('\n').map(line => `<div style="margin-bottom:7px;padding-left:10px;border-left:2px solid var(--border2)">${line}</div>`).join('');
+}
+
+/* ========== GRADE CALC ========== */
+function calcGrade(role, ai, gaps) {
+  const aiScores = { '新手——几乎没用过': 45, '进阶——偶尔使用': 65, '熟练——能写结构化 Prompt': 82, '专家——能设计 AI 工作流': 95 };
+  const gapPenalty = gaps.length * 6;
+  const aiBase = aiScores[ai] || 65;
+  const bizBase = gaps.includes('不了解游戏行业逻辑') ? 42 : (gaps.includes('不熟悉团队工作流程') ? 58 : 72);
+  const collab = gaps.includes('跨部门协作经验少') ? 55 : 74;
+  const output = gaps.includes('自主推进任务能力弱') ? 52 : 70;
+  return {
+    ai: Math.min(95, Math.max(40, aiBase)),
+    biz: Math.min(90, Math.max(35, bizBase)),
+    collab: Math.min(90, Math.max(40, collab)),
+    output: Math.min(90, Math.max(40, output))
+  };
+}
+
+/* ========== PHASE TABS ========== */
+function showPhase(n) {
+  [30,60,90].forEach(p => {
+    document.getElementById('phase-' + p).className = 'phase-panel' + (p===n ? ' show' : '');
+    const tab = document.getElementById('tab' + p);
+    tab.className = 'ptab' + (p===n ? ' active'+n : '');
+  });
+}
+
+/* ========== EVAL SCORING ========== */
+const evalHints = [
+  ['产出物缺失严重，需立即干预','产出质量偏低，需导师大量补充','按时完成基本要求，可进入下阶段','质量良好，导师少量修改即可用','超出预期，产出物直接被团队采纳'],
+  ['基本不使用 AI 工具，无明显效果','Prompt 随意，输出需大量人工修改','结构化使用，输出质量稳定可用','工具选择精准，效率显著提升','形成个人工作流，可量化展示提升'],
+  ['不清楚人机分工边界','分工边界模糊，依赖导师判断','能说清楚每项任务的分工逻辑','复盘中主动呈现分工，逻辑清晰','设计标准化协同方案供团队参考'],
+  ['停留在背诵信息层面','能描述产品，但无判断能力','能用自己的话说清楚业务逻辑','能基于业务理解贡献具体视角','能独立完成复盘分析并提出建议'],
+  ['很少主动与团队互动','被动完成协作任务','主动协作、按时交付，获正向反馈','推进团队进度，依赖度提升','成为协作节点，协调多方推动共识'],
+  ['完全依赖导师，无法独立推进','频繁寻求帮助，质量不稳定','能独立完成常规任务','交付质量达到团队直接采纳标准','主导完整模块，全程负责，影响团队']
+];
+
+function rate(dim, val) {
+  evalScores[dim] = val;
+  const stars = document.getElementById('s' + dim).children;
+  for (let i=0; i<5; i++) stars[i].classList.toggle('lit', i < val);
+  const badge = document.getElementById('sb' + dim);
+  badge.textContent = val + '/5';
+  badge.style.background = val >= 4 ? 'var(--teal-dim)' : val >= 3 ? 'var(--purple-dim)' : 'var(--coral-dim)';
+  badge.style.color = val >= 4 ? '#7FD8C4' : val >= 3 ? '#C8C0F5' : '#F0A090';
+  badge.style.borderColor = val >= 4 ? 'var(--teal-border)' : val >= 3 ? 'var(--purple-border)' : 'var(--coral-border)';
+  document.getElementById('h' + dim).textContent = evalHints[dim][val-1];
+  checkEvalResult();
+}
+
+function checkEvalResult() {
+  if (evalScores.some(s => s === 0)) return;
+  const total = evalScores.reduce((a,b) => a+b, 0);
+  const panel = document.getElementById('result-summary');
+  panel.classList.add('show');
+  document.getElementById('r-score').textContent = total + ' / 30';
+  let label, reco;
+  if (total >= 25) { label = '🏆 卓越出战者'; reco = '六维表现优异，建议直接转正并纳入核心人才库，可在转正后三个月内赋予独立项目主导职责。'; }
+  else if (total >= 20) { label = '✅ 成熟队员'; reco = '整体达到转正标准，建议重点关注得分较低的维度，在未来三个月制定针对性提升目标。'; }
+  else if (total >= 15) { label = '⚡ 成长型新人'; reco = '基本达线，存在明显短板。建议转正同时制定 60 天改进计划，由导师持续跟进低分维度。'; }
+  else { label = '⚠️ 需延长考察'; reco = '综合得分未达建议线（18分）。建议与新人坦诚沟通结果，延长试用期 30 天，重点突破独立产出与业务理解。'; }
+  document.getElementById('r-label').textContent = label;
+  const dimNames = ['学习完成','AI工具','人机协同','业务理解','团队协作','独立产出'];
+  document.getElementById('r-bars').innerHTML = dimNames.map((d,i) => `
+    <div class="mini-row">
+      <span class="mini-lbl">${d}</span>
+      <div class="mini-track"><div class="mini-fill" style="width:${evalScores[i]/5*100}%"></div></div>
+      <span class="mini-val">${evalScores[i]}/5</span>
+    </div>`).join('');
+  document.getElementById('r-reco').textContent = '综合建议：' + reco;
+}
+
+/* ========== MAIN GENERATE ========== */
+function generate() {
+  if (!sel.role.length || !sel.ai.length || !sel.goal.length || !sel.style.length) {
+    document.getElementById('val-msg').textContent = '请先填写所有必填项';
+    document.getElementById('val-msg').className = 'val-msg err';
+    return;
+  }
+
+  const role = sel.role[0];
+  const ai = sel.ai[0];
+  const goals = sel.goal;
+  const gaps = sel.gap;
+  const styles = sel.style;
+
+  /* tags */
+  const tagsEl = document.getElementById('out-tags');
+  tagsEl.innerHTML = `
+    <span class="otag otag-role">${role}</span>
+    <span class="otag otag-ai">${ai.split('——')[0]}</span>
+    ${goals.map(g => `<span class="otag otag-goal">${g}</span>`).join('')}
+    ${gaps.slice(0,2).map(g => `<span class="otag otag-gap">${g}</span>`).join('')}
+  `;
+
+  /* name */
+  document.getElementById('out-name').textContent = `${role} · 30-60-90 成长副本`;
+
+  /* profile */
+  document.getElementById('profile-summary').textContent = buildProfile(role, ai, goals, gaps, styles);
+
+  /* hero descs */
+  document.getElementById('hero-desc-30').textContent = `本阶段重点：建立${role}岗的认知地图，${gaps.includes('不熟悉 AI 工具使用') ? '从零激活 AI 工具链' : '深化 AI 工具场景化应用'}，完成角色校准。不追求产出，追求"看懂这个世界"。`;
+  document.getElementById('hero-desc-60').textContent = `本阶段重点：将认知转化为协作能力，参与真实项目，完成第一次有价值的独立交付，建立人机协同工作习惯。${gaps.includes('跨部门协作经验少') ? '重点突破跨职能协作能力短板。' : ''}`;
+  document.getElementById('hero-desc-90').textContent = `本阶段重点：主导完整任务模块，形成个人 AI 增效工作流，输出可供团队复用的方法沉淀，确立独立价值。`;
+
+  /* get role tasks */
+  const roleKey = Object.keys(DATA.tasks).find(k => role.includes(k.split('/')[0].trim())) || role;
+  const roleTasks = DATA.tasks[roleKey] || DATA.tasks['游戏运营'];
+
+  /* tasks */
+  renderTasks('tasks-30', roleTasks[0], 30);
+  renderTasks('tasks-60', roleTasks[1], 60);
+  renderTasks('tasks-90', roleTasks[2], 90);
+
+  /* ai tools */
+  renderAI('ai-30', DATA.aiTools['30'], 30);
+  renderAI('ai-60', DATA.aiTools['60'], 60);
+  renderAI('ai-90', DATA.aiTools['90'], 90);
+
+  /* outputs */
+  renderOutputs('outputs-30', DATA.outputs['30'], 30);
+  renderOutputs('outputs-60', DATA.outputs['60'], 60);
+  renderOutputs('outputs-90', DATA.outputs['90'], 90);
+
+  /* eval texts */
+  renderEval('eval-30', DATA.evalTexts['30']);
+  renderEval('eval-60', DATA.evalTexts['60']);
+  renderEval('eval-90', DATA.evalTexts['90']);
+
+  /* grade */
+  const g = calcGrade(role, ai, gaps);
+  const aiLevel = ai.includes('专家') ? 4 : ai.includes('熟练') ? 3 : ai.includes('进阶') ? 2 : 1;
+  const levelName = aiLevel >= 3 ? 'Lv.4 · 精锐出战者' : aiLevel === 2 ? 'Lv.3 · 协作融入者' : 'Lv.2 · 成长探索者';
+  const gapStr = gaps.length ? `核心挑战在于：${gaps.slice(0,2).join('、')}，建议在 Day 1–21 集中突破。` : '整体能力储备良好，重点关注 AI 工具深度化应用。';
+  document.getElementById('grade-badge').textContent = levelName;
+  document.getElementById('grade-title').textContent = `基于输入信息的预测成长等级 · ${role}`;
+  document.getElementById('grade-desc').textContent = `基于你的 AI 基础（${ai.split('——')[0]}）和"${styles[0] || '任务实践'}"学习偏好，预计将在第 ${aiLevel >= 3 ? '40' : '55'} 天前完成第一次独立交付，90 天内形成可复用的个人 AI 工作流。${gapStr}`;
+
+  const bars = [
+    { id:'gb1', pct: g.ai, pid:'gbp1' },
+    { id:'gb2', pct: g.biz, pid:'gbp2' },
+    { id:'gb3', pct: g.collab, pid:'gbp3' },
+    { id:'gb4', pct: g.output, pid:'gbp4' }
+  ];
+  bars.forEach(b => {
+    document.getElementById(b.id).style.width = '0%';
+    document.getElementById(b.pid).textContent = b.pct + '%';
+  });
+  setTimeout(() => {
+    bars.forEach(b => { document.getElementById(b.id).style.width = b.pct + '%'; });
+  }, 300);
+
+  /* show output */
+  const out = document.getElementById('output-section');
+  out.style.display = 'block';
+  showPhase(30);
+
+  /* scroll */
+  setTimeout(() => { out.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+}
+</script>
+</body>
+</html>
